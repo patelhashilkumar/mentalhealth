@@ -13,14 +13,20 @@
 <i>Log your mood, get tips that fit it, read a generated feed and take a break with small games.</i></p>
 
 <p align="center">
-  <a href="https://studio--studio-639994847-66f7a.us-central1.hosted.app/login"><b>✨ Live demo</b></a> |
-  <a href="#-quickstart"><b>💻 Quickstart</b></a> |
-  <a href="#️-how-the-ai-is-used"><b>🛠️ How the AI is used</b></a>
+  <a href="https://studio--studio-639994847-66f7a.us-central1.hosted.app/login"><b>Live demo</b></a> |
+  <a href="#quickstart"><b>Quickstart</b></a> |
+  <a href="#how-the-ai-is-used"><b>How the AI is used</b></a>
 </p>
 
----
+<p align="center"><img src="docs/assets/divider.svg" alt="" width="100%"></p>
 
-## ✨ Features
+## Preview
+
+<p align="center"><img src="docs/assets/screenshot.png" alt="The sign-in page of the live demo" width="90%"></p>
+
+<p align="center"><img src="docs/assets/divider.svg" alt="" width="100%"></p>
+
+## Features
 
 | Feature | What it does |
 |---|---|
@@ -34,22 +40,17 @@
 
 > MindWell is a learning project. It is not medical advice and does not replace a professional.
 
----
+<p align="center"><img src="docs/assets/divider.svg" alt="" width="100%"></p>
 
-## 🛠️ How the AI is used
+## How the AI is used
 
-```mermaid
-flowchart LR
-    A["Next.js pages"] --> B["Server actions"]
-    B --> C["Genkit flows"]
-    C --> D["Gemini"]
-```
+<p align="center"><img src="docs/assets/flow.svg" alt="Animated diagram of how MindWell works" width="100%"></p>
 
 The flows live in `src/ai/flows/`: health consultation, daily question, feed, mood insights and mood summary.
 
----
+<p align="center"><img src="docs/assets/divider.svg" alt="" width="100%"></p>
 
-## 💻 Quickstart
+## Quickstart
 
 ```bash
 git clone https://github.com/patelhashilkumar/mentalhealth.git
@@ -60,9 +61,9 @@ npm run dev
 
 Open **http://localhost:3000**. AI features need a Gemini API key in `.env` as `GEMINI_API_KEY`.
 
----
+<p align="center"><img src="docs/assets/divider.svg" alt="" width="100%"></p>
 
-## 🗂️ Repository
+## Repository
 
 ```text
 src/app/        pages: home · ai-doc · feed · games · profile · login
