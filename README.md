@@ -1,46 +1,72 @@
-# MindWell: AI Health & Wellness App
+<p align="center">
+  <img src="docs/assets/banner.svg" alt="MindWell" width="100%">
+</p>
 
-Welcome to MindWell, a comprehensive mental wellness application designed to provide personalized support, AI-driven insights, and engaging activities to promote a healthy state of mind.
+<p align="center">
+  <img alt="framework: Next.js 15" src="https://img.shields.io/badge/framework-Next.js%2015-000000?logo=nextdotjs&logoColor=white">
+  <img alt="language: TypeScript" src="https://img.shields.io/badge/language-TypeScript-3178C6?logo=typescript&logoColor=white">
+  <img alt="AI: Genkit + Gemini 2.5 Flash" src="https://img.shields.io/badge/AI-Genkit%20%2B%20Gemini%202.5%20Flash-8E75B2?logo=googlegemini&logoColor=white">
+  <img alt="style: Tailwind + shadcn/ui" src="https://img.shields.io/badge/style-Tailwind%20%2B%20shadcn%2Fui-06B6D4?logo=tailwindcss&logoColor=white">
+</p>
 
-**[✨ View Live Demo ✨](https://studio--studio-639994847-66f7a.us-central1.hosted.app/login)**
+<p align="center"><b>An AI health and wellness app</b><br>
+<i>Log your mood, get tips that fit it, read a generated feed and take a break with small games.</i></p>
 
-## Features
+<p align="center">
+  <a href="https://studio--studio-639994847-66f7a.us-central1.hosted.app/login"><b>✨ Live demo</b></a> |
+  <a href="#-quickstart"><b>💻 Quickstart</b></a> |
+  <a href="#️-how-the-ai-is-used"><b>🛠️ How the AI is used</b></a>
+</p>
 
-- **🤖 AI Doc:** Get supportive, conversational advice from an AI psychiatrist based on your health queries.
-- **😊 Mood Tracking:** Log your daily emotions with an intuitive, interactive mood dial.
-- **💡 Personalized Insights:** Receive AI-generated summaries and actionable wellness tips tailored to your mood and profile.
-- **🚀 MindQuest:** Complete your daily check-in with an AI-generated question to build your wellness streak.
-- **📰 Curated Feed:** Explore a feed of unique, AI-generated articles on mental health, mindfulness, and personal growth.
-- **🎮 Engaging Games:** Unwind with a curated catalog of casual and mind-stimulating games, complete with filtering and sorting.
-- **👤 User Profile:** Customize your profile with personal information, interests, and stressors to enhance personalization.
+---
 
-## Tech Stack
+## ✨ Features
 
-- **Framework:** [Next.js](https://nextjs.org/) (with App Router)
-- **Language:** [TypeScript](https://www.typescriptlang.org/)
-- **Styling:** [Tailwind CSS](https://tailwindcss.com/)
-- **UI Components:** [ShadCN UI](https://ui.shadcn.com/)
-- **AI Integration:** [Genkit](https://firebase.google.com/docs/genkit)
-- **Icons:** [Lucide React](https://lucide.dev/)
+| Feature | What it does |
+|---|---|
+| **AI Doc** | Supportive, conversational answers to health questions |
+| **Mood tracking** | Pick your mood on a dial |
+| **Insights** | Summaries and tips based on mood and profile |
+| **MindQuest** | A daily question that builds a streak |
+| **Feed** | AI-written articles on mental health and growth |
+| **Games** | Memory Grid, Mindful Maze, PulseRunner, Serene Serpent |
+| **Profile** | Interests and stressors to personalise results |
 
-## Getting Started
+> MindWell is a learning project. It is not medical advice and does not replace a professional.
 
-To run this project locally, follow these steps:
+---
 
-1. **Clone the repository:**
-   ```bash
-   git clone https://github.com/patelhashilkumar/mentalhealth.git
-   cd mentalhealth
-   ```
+## 🛠️ How the AI is used
 
-2. **Install dependencies:**
-   ```bash
-   npm install
-   ```
+```mermaid
+flowchart LR
+    A["Next.js pages"] --> B["Server actions"]
+    B --> C["Genkit flows"]
+    C --> D["Gemini"]
+```
 
-3. **Run the development server:**
-   ```bash
-   npm run dev
-   ```
+The flows live in `src/ai/flows/`: health consultation, daily question, feed, mood insights and mood summary.
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+---
+
+## 💻 Quickstart
+
+```bash
+git clone https://github.com/patelhashilkumar/mentalhealth.git
+cd mentalhealth
+npm install
+npm run dev
+```
+
+Open **http://localhost:3000**. AI features need a Gemini API key in `.env` as `GEMINI_API_KEY`.
+
+---
+
+## 🗂️ Repository
+
+```text
+src/app/        pages: home · ai-doc · feed · games · profile · login
+src/ai/         Genkit setup and flows
+docs/           the product blueprint
+apphosting.yaml Firebase App Hosting
+```
