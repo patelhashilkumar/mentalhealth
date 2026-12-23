@@ -3,10 +3,10 @@
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import Helper from '@/components/helper';
-import { Bar, HEX, Notice, Oops } from '@/components/ui';
+import { Bar, HEX, fit, Notice, Oops } from '@/components/ui';
 import { ApiError, api } from '@/lib/api';
 import type { Color } from '@/lib/circle';
-import { helpingCode } from '@/lib/device';
+import { getHelping } from '@/lib/device';
 
 type Choice = { choose: { id: string; name: string; color: Color }[]; owner: string; circle: string };
 
@@ -24,7 +24,7 @@ export default function Today({ token }: { token: string }) {
   };
 
   useEffect(() => {
-    const code = helpingCode(token.split('.')[0]);
+    const code = getHelping(token.split('.')[0])?.code;
     if (code) {
       router.replace(`/h/${code}`);
       return;
@@ -58,7 +58,7 @@ export default function Today({ token }: { token: string }) {
       {choice.choose.map(p => (
         <button key={p.id} type="button" onClick={() => pick(p.id)} style={{ background: HEX[p.color] }}
           className="edge flex min-h-28 flex-1 items-center text-left text-night focus-visible:!rounded-none focus-visible:!outline-offset-[-10px]">
-          <span className="loud max-w-full break-words text-[clamp(3.6rem,14vw,10rem)]">{p.name}</span>
+          <span className="loud name max-w-full break-words" style={fit(p.name)}>{p.name}</span>
         </button>
       ))}
     </main>

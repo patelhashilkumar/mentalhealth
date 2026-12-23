@@ -1,7 +1,15 @@
-# Settings to manage and configure a Firebase App Hosting backend.
+# Settings for Firebase App Hosting.
 # https://firebase.google.com/docs/app-hosting/configure
 
 runConfig:
-  # Increase this value if you'd like to automatically spin up
-  # more instances in response to increased traffic.
+  # Raise this if traffic grows. Storage is Firestore, so more than one is safe.
   maxInstances: 1
+
+env:
+  # A real address the notification services can reach you at. Set your own before going online.
+  - variable: MINDWELL_CONTACT
+    value: mailto:contact@example.com
+  # The password the scheduler uses to call /api/sweep. Create it with:
+  #   firebase apphosting:secrets:set MINDWELL_SWEEP_KEY
+  - variable: MINDWELL_SWEEP_KEY
+    secret: MINDWELL_SWEEP_KEY

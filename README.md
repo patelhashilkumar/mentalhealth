@@ -2,7 +2,7 @@
 
 On a good day you choose your people and give each one a job. On a bad day you press one button, and each of them gets one clear thing to do.
 
-![Mum and Arjun have answered and their names are lit up. Dev has not answered yet.](docs/assets/screenshot.jpg)
+![Mum, Arjun and Dev have all answered, and their names fill the screen.](docs/assets/screenshot.png)
 
 ## Run it
 
@@ -22,15 +22,28 @@ Open http://localhost:3111. To try it with a phone, open this computer's network
 |---|---|
 | `src/lib/circle.ts` | Every rule: who is asked, who sees what, what ends when |
 | `src/lib/jobs.ts` | The jobs and their words |
-| `src/server/` | Keys and storage |
+| `src/lib/lessons.ts` | The eight lessons and their sources |
+| `src/lib/hello.ts` | The year of hellos |
+| `src/server/` | Keys, storage and notifications |
 | `src/app/now` | The button and the wall |
 | `src/app/setup` | Choosing people |
 | `src/components/helper.tsx` | Everything a helper sees |
 
-## Before it goes online
+## Going online
 
-- **Storage.** Groups are saved in `.data/` on this computer. Hosting services wipe their disks, so the app refuses to run there until a database is connected.
-- **Messages** are sent by the person from their own WhatsApp or texts. The site sends nothing itself.
-- **A qualified clinician must review the advice** before the public uses it.
+1. In the Firebase console, create a Firestore database for the project, then publish the rules: `firebase deploy --only firestore:rules`. They block every browser; only the site's server can read the data.
+2. Put your own address in `MINDWELL_CONTACT` in `apphosting.yaml`, and create the `MINDWELL_SWEEP_KEY` secret.
+3. Deploy with App Hosting. The app switches to Firestore by itself.
+4. In Cloud Scheduler, call `POST /api/sweep` every 5 minutes with the header `Authorization: Bearer <the secret>`. This brings in the next person when nobody answers, and sends the hello nudges.
+
+On your own computer, groups are saved in `.data/` and a timer does the job of the scheduler.
+
+`FIRESTORE_EMULATOR_HOST=127.0.0.1:8787 node --test src/server/shared.test.ts` runs the storage tests against the Firestore emulator.
+
+## Before the public uses it
+
+- **A qualified clinician must review `src/lib/lessons.ts` and `src/lib/jobs.ts`.** The lessons summarise official guidance, with links, but nobody qualified has checked them yet.
+- **Try it with a few real pairs of people** for two weeks. Ask one question: did somebody show up?
+- **Test notifications on real phones.** On an iPhone they work only after MindWell is added to the home screen.
 
 MindWell is new and untested by researchers. It is not an emergency service and does not replace treatment. The plan and its sources are in `docs/superpowers/specs/2026-12-23-mindwell-people-plan.md`.

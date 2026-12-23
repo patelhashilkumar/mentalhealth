@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { ApiError, api } from './api';
 import type { OwnerView } from './circle';
 import { getMine, setMine, type Mine } from './device';
+import type { LessonId } from './lessons';
 
 type Made = { code?: string; id?: string; token?: string; view: OwnerView };
 
@@ -62,7 +63,15 @@ export function useCircle() {
     setView(null);
   }, [keep]);
 
+  /** What to teach someone. Kept on this phone only. */
+  const teach = useCallback((id: string, lesson: LessonId | null) => {
+    const m = getMine();
+    if (!m) return;
+    const { [id]: _old, ...others } = m.lessons ?? {};
+    keep({ ...m, lessons: lesson ? { ...others, [id]: lesson } : others });
+  }, [keep]);
+
   const forget = useCallback(() => { keep(null); setView(null); setGone(false); }, [keep]);
 
-  return { ready, mine, view, error, gone, refresh, create, change, eraseAll, forget };
+  return { ready, mine, view, error, gone, refresh, create, change, eraseAll, forget, teach };
 }

@@ -1,8 +1,11 @@
 import { z } from 'zod';
-import { LEVELS, Problem, addPerson, changeJob, endPress, ownerView, raisePress, removePerson, startPress, type Circle } from '@/lib/circle';
+import { after } from 'next/server';
+import { LEVELS, Problem, addPerson, addPush, changeJob, endPress, ownerView, raisePress, removePerson, startPress, type Circle } from '@/lib/circle';
 import { respond } from '@/server/http';
 import { matches, newId, newSecret, scramble, splitKey } from '@/server/keys';
-import { create, erase, read, update } from '@/server/store';
+import { subscription } from '@/server/shapes';
+import { tellHelpers } from '@/server/notify';
+import { store } from '@/server/store';
 
 const name = z.string().trim().min(1).max(30);
 const line = z.string().trim().max(200);
@@ -13,9 +16,10 @@ const Change = z.discriminatedUnion('do', [
   z.object({ do: z.literal('add'), name, job }),
   z.object({ do: z.literal('job'), id: z.string(), job }),
   z.object({ do: z.literal('remove'), id: z.string() }),
-  z.object({ do: z.literal('press'), level }),
+  z.object({ do: z.literal('press'), level, practice: z.boolean().optional() }),
   z.object({ do: z.literal('raise'), level }),
   z.object({ do: z.literal('end') }),
+  z.object({ do: z.literal('push'), subscription }),
 ]);
 
 const GONE = 'This group isn\u2019t here any more.';
@@ -34,14 +38,16 @@ export const POST = (req: Request) => respond(async () => {
   const body = z.object({ name }).parse(await req.json());
   const id = newId();
   const secret = newSecret();
-  await create({ id, keyHash: scramble(secret), name: body.name, people: [], presses: [], glads: [] });
+  await (await store()).create({ id, keyHash: scramble(secret), name: body.name, people: [], presses: [], glads: [] });
   return { key: `${id}.${secret}` };
 });
 
 export const GET = (req: Request) => respond(async () => {
   const [id, secret] = key(req);
-  const c = await read(id);
+  const c = await (await store()).read(id);
   check(c, secret);
+  // While the owner watches, this is also what brings in the next person on time.
+  after(() => tellHelpers(id));
   return ownerView(c, Date.now());
 });
 
@@ -49,7 +55,7 @@ export const PATCH = (req: Request) => respond(async () => {
   const [id, secret] = key(req);
   const change = Change.parse(await req.json());
   const now = Date.now();
-  const result = await update(id, c => {
+  const result = await (await store()).update(id, c => {
     check(c, secret);
     const made: { code?: string; id?: string; token?: string } = {};
     switch (change.do) {
@@ -66,21 +72,24 @@ export const PATCH = (req: Request) => respond(async () => {
         const s = newSecret();
         const pressId = newId();
         made.token = `${id}.${pressId}.${s}`;
-        startPress(c, { id: pressId, tokenHash: scramble(s), level: change.level }, now);
+        startPress(c, { id: pressId, tokenHash: scramble(s), level: change.level, ...(change.practice && { practice: true }) }, now);
         break;
       }
       case 'raise': raisePress(c, change.level, now); break;
       case 'end': endPress(c, now); break;
+      case 'push': addPush(c, null, change.subscription); break;
     }
     return { ...made, view: ownerView(c, now) };
   });
   if (!result) throw new Problem(GONE, 404);
+  if (change.do === 'press' || change.do === 'raise') after(() => tellHelpers(id));
   return result;
 });
 
 export const DELETE = (req: Request) => respond(async () => {
   const [id, secret] = key(req);
-  check(await read(id), secret);
-  await erase(id);
+  const s = await store();
+  check(await s.read(id), secret);
+  await s.erase(id);
   return { ok: true };
 });

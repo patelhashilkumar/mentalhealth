@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import Send from '@/components/send';
-import { Bar, HEX, Notice, Oops } from '@/components/ui';
+import { Bar, HEX, fit, Notice, Oops } from '@/components/ui';
 import type { Level, OwnerView } from '@/lib/circle';
 import { LINES } from '@/lib/lines';
 import { pressText } from '@/lib/share';
@@ -19,7 +19,7 @@ const LEVELS: { level: Level; word: string; means: string; color: string }[] = [
 export default function Now() {
   const c = useCircle();
   const [choosing, setChoosing] = useState(false);
-  const [done, setDone] = useState(false);
+  const [done, setDone] = useState<'real' | 'practice' | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const press = c.view?.press ?? null;
@@ -40,11 +40,18 @@ export default function Now() {
     }
   };
 
+  const back = () => {
+    setDone(null);
+    // Someone may have said they were glad in the meantime.
+    void c.refresh();
+  };
+
   const ask = async (level: Level) => {
     const made = await act({ do: press ? 'raise' : 'press', level });
     const token = made && (made.token ?? c.mine?.token);
     // Open the phone's own share screen straight away. The buttons on the wall do the same if this is refused.
-    if (token && navigator.share) navigator.share({ text: pressText(level, `${location.origin}/today/${token}`) }).catch(() => undefined);
+    // Nothing to send by hand when a notification reaches everybody.
+    if (token && !made.view.press?.alerted && navigator.share) navigator.share({ text: pressText(level, `${location.origin}/today/${token}`) }).catch(() => undefined);
   };
 
   if (c.ready && !c.mine) {
@@ -57,7 +64,7 @@ export default function Now() {
     // Never leave somebody on a bad day looking at an empty screen.
     return <Shell>{c.error && <Notice title="Can’t connect"><Oops text={c.error} /><Lines /></Notice>}</Shell>;
   }
-  if (press) return <Wall view={c.view} press={press} token={c.mine?.token} busy={busy} error={error ?? c.error} onWorse={() => ask('now')} onEnd={async () => { if (await act({ do: 'end' })) setDone(true); }} />;
+  if (press && !(press.practice && choosing)) return <Wall view={c.view} press={press} token={c.mine?.token} busy={busy} error={error ?? c.error} onWorse={() => ask('now')} onReal={() => setChoosing(true)} onEnd={async () => { const was = press.practice; if (await act({ do: 'end' })) setDone(was ? 'practice' : 'real'); }} />;
   if (!c.view.people.some(p => p.status === 'in')) {
     return <Shell><Notice title="Waiting for a yes"><p>Your button works as soon as one of your people says yes to their invitation.</p><Link href="/setup" className="pill mt-6 bg-white text-night">See my people</Link></Notice></Shell>;
   }
@@ -80,8 +87,11 @@ export default function Now() {
       </main>
     );
   }
+  if (done === 'practice') {
+    return <Shell><Notice title="That’s all it is"><p>One press, and they know what to do. On a real day it works just the same.</p><button type="button" className="pill mt-6 bg-gold text-night" onClick={back}>See my button</button></Notice></Shell>;
+  }
   if (done) {
-    return <Shell><Notice title="You asked. That took something."><p>Your people know you&rsquo;re okay for now. The button is here whenever you need it again.</p><button type="button" className="pill mt-6 bg-gold text-night" onClick={() => setDone(false)}>Back to my button</button></Notice></Shell>;
+    return <Shell><Notice title="You asked. That took something."><p>Your people know you&rsquo;re okay for now. The button is here whenever you need it again.</p>{c.view.often && <p className="mt-4">It&rsquo;s been a hard month, and you&rsquo;re allowed to ask this often. More support might make it lighter: <Link href="/setup" className="font-bold underline underline-offset-4">add another person, or give someone the job of helping you see a doctor</Link>.</p>}<button type="button" className="pill mt-6 bg-gold text-night" onClick={back}>Back to my button</button></Notice></Shell>;
   }
 
   const { glad } = c.view;
@@ -112,13 +122,14 @@ const Lines = () => (
   </p>
 );
 
-function Wall({ view, press, token, busy, error, onWorse, onEnd }: {
+function Wall({ view, press, token, busy, error, onWorse, onReal, onEnd }: {
   view: OwnerView;
   press: NonNullable<OwnerView['press']>;
   token?: string;
   busy: boolean;
   error: string | null;
   onWorse: () => void;
+  onReal: () => void;
   onEnd: () => void;
 }) {
   const [origin, setOrigin] = useState('');
@@ -138,26 +149,30 @@ function Wall({ view, press, token, busy, error, onWorse, onEnd }: {
           <Lines />
         </section>
       )}
+      {press.practice && <p className="edge bg-white py-4 text-xl font-bold text-night">This is a practice. Your people are told you&rsquo;re okay.</p>}
+      {press.level === 'heavy' && !press.practice && nobody && press.people.length > 2 && <p className="edge py-4 text-lg">Two people are asked first. If they can&rsquo;t, the others are asked too.</p>}
       <ul className="flex flex-1 flex-col" aria-live="polite">
         {press.people.map(p => (
           <li key={p.id} className="block-row" data-yes={Boolean(p.coming)} style={{ '--c': HEX[p.color] } as React.CSSProperties}>
-            <span className="loud max-w-[60%] break-words">{p.name}</span>
-            <span className="max-w-[16ch] text-right text-lg font-semibold sm:text-2xl">{p.coming ?? <span className="font-normal">No answer yet</span>}</span>
+            <span className="loud max-w-[60%] break-words" style={fit(p.name)}>{p.name}</span>
+            <span className="max-w-[16ch] text-right text-lg font-semibold sm:text-2xl">{p.coming ?? <span className="font-normal">{p.resting ? 'Resting today' : 'No answer yet'}</span>}</span>
           </li>
         ))}
       </ul>
       <section className="edge space-y-5 py-6">
         {token ? (
           <div>
-            <p className="mb-3 text-xl font-bold">{urgent ? 'Send this to your people now' : nobody ? 'Now send this to your people' : 'Send it again'}</p>
-            <Send text={pressText(press.level, `${origin}/today/${token}`)} />
+            {press.alerted && <p className="mb-1 text-xl font-bold">Your people are being notified. You don&rsquo;t need to do anything.</p>}
+            <p className={press.alerted ? 'mb-3' : 'mb-3 text-xl font-bold'}>{press.alerted ? 'You can also send it yourself.' : urgent ? 'Send this to your people now' : nobody ? 'Now send this to your people' : 'Send it again'}</p>
+            <Send text={pressText(press.level, `${origin}/today/${token}`, press.practice)} />
           </div>
         ) : <p>To send the link again, open MindWell on the phone you pressed the button on.</p>}
         {view.glad && nobody && <p className="text-xl"><strong>{view.glad.name}, last time:</strong> &ldquo;{view.glad.text}&rdquo;</p>}
         <Oops text={error} />
         <div className="flex flex-wrap items-center gap-x-6 gap-y-2 font-bold">
-          <button type="button" className="min-h-12 underline decoration-2 underline-offset-4" disabled={busy} onClick={onEnd}>That&rsquo;s enough, thank you</button>
-          {!urgent && <button type="button" className="min-h-12 underline decoration-2 underline-offset-4" disabled={busy} onClick={onWorse}>It got worse. Come now</button>}
+          <button type="button" className="min-h-12 underline decoration-2 underline-offset-4" disabled={busy} onClick={onEnd}>{press.practice ? 'End the practice' : <>That&rsquo;s enough, thank you</>}</button>
+          {press.practice && <button type="button" className="min-h-12 underline decoration-2 underline-offset-4" disabled={busy} onClick={onReal}>This is real now</button>}
+          {!urgent && !press.practice && <button type="button" className="min-h-12 underline decoration-2 underline-offset-4" disabled={busy} onClick={onWorse}>It got worse. Come now</button>}
           <Link href="/help" className="flex min-h-12 items-center underline decoration-2 underline-offset-4">Help now</Link>
         </div>
       </section>

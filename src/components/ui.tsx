@@ -1,16 +1,21 @@
 import Link from 'next/link';
+import Exit from '@/components/exit';
 import type { Color } from '@/lib/circle';
 import { cn } from '@/lib/cn';
 
 export const HEX: Record<Color, string> = { gold: '#ffb11f', sky: '#86cbff', lilac: '#d3b0ff', mint: '#86e5b4', coral: '#ff8573' };
 
+/** Shrinks big names so their longest word fits on a small phone. Eight letters fit at full size. */
+export const fit = (name: string) => ({ '--fit': Math.min(1, 8 / Math.max(...name.split(/[\s-]+/).map(w => w.length))).toFixed(2) }) as React.CSSProperties;
+
 export function Bar({ children, home = '/' }: { children?: React.ReactNode; home?: string }) {
   return (
-    <header className="edge flex items-center justify-between gap-4 py-4">
+    <header className="edge flex items-center justify-between gap-3 whitespace-nowrap py-4">
       <Link href={home} className="py-2 text-xl font-bold">MindWell</Link>
-      <div className="flex items-center gap-5">
+      <div className="flex items-center gap-3 sm:gap-5">
         {children}
         <Link href="/help" className="py-2 font-bold underline decoration-2 underline-offset-4">Help now</Link>
+        <Exit />
       </div>
     </header>
   );

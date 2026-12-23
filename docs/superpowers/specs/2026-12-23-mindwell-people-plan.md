@@ -1,6 +1,6 @@
 # MindWell: the full plan
 
-Status: approved. Stage 1 is built on the `your-people` branch and works between two devices on one network. Storage is a local file; Firestore is needed before going online.
+Status: all five stages are built on the `your-people` branch. Not published. Still needed from people: a Firebase project with Firestore, a clinician's review, the two-week trial with real pairs, and tests on real phones.
 
 ## 1. In one paragraph
 
@@ -55,7 +55,7 @@ Friends don't replace treatment, so treatment is one of the jobs: find a doctor,
 | You live with | Good jobs | Say | Don't |
 |---|---|---|---|
 | **Depression** | Come for a short walk. Do one chore side by side. Bring food | "No need to talk. I'm outside." | Cheer them up, criticise, list reasons to be happy |
-| **Panic** | Stay on the line until it passes, usually 5 to 20 minutes [11] | "I'm here. I'm staying." | Say "calm down" or rush them |
+| **Panic** | Stay on the line until it passes, usually 5 to 20 minutes [11] | "I'm here. I'm staying." | Rush them, or coach breathing techniques |
 | **OCD** | Keep them company while the urge passes | "This is hard. I'm with you." | Reassure, check for them or join in the ritual [7] |
 | **PTSD** | Be quiet company. Go along to an appointment | "I'll listen if you want, and it's fine if not." [12] | Push for the story. Touch without asking |
 | **Bipolar, going high** | Help keep tonight quiet and the routine steady. Drive to the appointment | "Let's sleep on it and decide tomorrow." | Argue about whether they are ill |
@@ -63,7 +63,7 @@ Friends don't replace treatment, so treatment is one of the jobs: find a doctor,
 | **Eating disorder** | Eat together, with a film or a game on. Shop with them [14] | Anything that isn't about food | Mention weight, food, diets or looks, including your own [14] |
 | **Addiction** | Stay until the craving passes. Go to the meeting with them | "Let's get through the next hour." | Lecture, or bring any |
 
-Rows without a source number are common practice, not yet sourced. **A qualified clinician must review this whole table before it goes public.**
+This is the outline. The lessons themselves, each with its sources, are in `src/lib/lessons.ts`. **A qualified clinician must review this whole table before it goes public.**
 
 **Come now** follows the five steps from the US National Institute of Mental Health: ask directly about suicide, be there, help keep them safe, help them connect, follow up. Asking does not increase suicidal thoughts [15].
 
