@@ -1,73 +1,36 @@
-<p align="center">
-  <img src="docs/assets/banner.svg" alt="MindWell" width="100%">
-</p>
+# MindWell
 
-<p align="center">
-  <img alt="framework: Next.js 15" src="https://img.shields.io/badge/framework-Next.js%2015-000000?logo=nextdotjs&logoColor=white">
-  <img alt="language: TypeScript" src="https://img.shields.io/badge/language-TypeScript-3178C6?logo=typescript&logoColor=white">
-  <img alt="AI: Genkit + Gemini 2.5 Flash" src="https://img.shields.io/badge/AI-Genkit%20%2B%20Gemini%202.5%20Flash-8E75B2?logo=googlegemini&logoColor=white">
-  <img alt="style: Tailwind + shadcn/ui" src="https://img.shields.io/badge/style-Tailwind%20%2B%20shadcn%2Fui-06B6D4?logo=tailwindcss&logoColor=white">
-</p>
+On a good day you choose your people and give each one a job. On a bad day you press one button, and each of them gets one clear thing to do.
 
-<p align="center"><b>An AI health and wellness app</b><br>
-<i>Log your mood, get tips that fit it, read a generated feed and take a break with small games.</i></p>
+![Mum and Arjun have answered and their names are lit up. Dev has not answered yet.](docs/assets/screenshot.jpg)
 
-<p align="center">
-  <a href="https://studio--studio-639994847-66f7a.us-central1.hosted.app/login"><b>Live demo</b></a> |
-  <a href="#quickstart"><b>Quickstart</b></a> |
-  <a href="#how-the-ai-is-used"><b>How the AI is used</b></a>
-</p>
+## Run it
 
-<p align="center"><img src="docs/assets/divider.svg" alt="" width="100%"></p>
-
-## Preview
-
-<p align="center"><img src="docs/assets/screenshot.png" alt="The sign-in page of the live demo" width="90%"></p>
-
-<p align="center"><img src="docs/assets/divider.svg" alt="" width="100%"></p>
-
-## Features
-
-| Feature | What it does |
-|---|---|
-| **AI Doc** | Supportive, conversational answers to health questions |
-| **Mood tracking** | Pick your mood on a dial |
-| **Insights** | Summaries and tips based on mood and profile |
-| **MindQuest** | A daily question that builds a streak |
-| **Feed** | AI-written articles on mental health and growth |
-| **Games** | Memory Grid, Mindful Maze, PulseRunner, Serene Serpent |
-| **Profile** | Interests and stressors to personalise results |
-
-> MindWell is a learning project. It is not medical advice and does not replace a professional.
-
-<p align="center"><img src="docs/assets/divider.svg" alt="" width="100%"></p>
-
-## How the AI is used
-
-<p align="center"><img src="docs/assets/flow.svg" alt="Animated diagram of how MindWell works" width="100%"></p>
-
-The flows live in `src/ai/flows/`: health consultation, daily question, feed, mood insights and mood summary.
-
-<p align="center"><img src="docs/assets/divider.svg" alt="" width="100%"></p>
-
-## Quickstart
-
-```bash
-git clone https://github.com/patelhashilkumar/mentalhealth.git
-cd mentalhealth
+```
 npm install
-npm run dev
+npm run build
+npm run start -- -p 3111
 ```
 
-Open **http://localhost:3000**. AI features need a Gemini API key in `.env` as `GEMINI_API_KEY`.
+Open http://localhost:3111. To try it with a phone, open this computer's network address instead (for example `http://192.168.1.20:3111`) on both, on the same Wi-Fi, and set up your people from that address.
 
-<p align="center"><img src="docs/assets/divider.svg" alt="" width="100%"></p>
+`npm test` checks the rules. `npm run typecheck` checks the types.
 
-## Repository
+## Where things are
 
-```text
-src/app/        pages: home · ai-doc · feed · games · profile · login
-src/ai/         Genkit setup and flows
-docs/           the product blueprint
-apphosting.yaml Firebase App Hosting
-```
+| Path | What it is |
+|---|---|
+| `src/lib/circle.ts` | Every rule: who is asked, who sees what, what ends when |
+| `src/lib/jobs.ts` | The jobs and their words |
+| `src/server/` | Keys and storage |
+| `src/app/now` | The button and the wall |
+| `src/app/setup` | Choosing people |
+| `src/components/helper.tsx` | Everything a helper sees |
+
+## Before it goes online
+
+- **Storage.** Groups are saved in `.data/` on this computer. Hosting services wipe their disks, so the app refuses to run there until a database is connected.
+- **Messages** are sent by the person from their own WhatsApp or texts. The site sends nothing itself.
+- **A qualified clinician must review the advice** before the public uses it.
+
+MindWell is new and untested by researchers. It is not an emergency service and does not replace treatment. The plan and its sources are in `docs/superpowers/specs/2026-12-23-mindwell-people-plan.md`.
