@@ -2,6 +2,7 @@ import { z } from 'zod';
 import { after } from 'next/server';
 import { LEVELS, Problem, addPerson, addPush, changeJob, endPress, ownerView, raisePress, removePerson, startPress, type Circle } from '@/lib/circle';
 import { respond } from '@/server/http';
+import { limit } from '@/server/limit';
 import { matches, newId, newSecret, scramble, splitKey } from '@/server/keys';
 import { subscription } from '@/server/shapes';
 import { tellHelpers } from '@/server/notify';
@@ -35,6 +36,7 @@ function check(c: Circle | null, secret: string): asserts c is Circle {
 }
 
 export const POST = (req: Request) => respond(async () => {
+  await limit(req, 'new');
   const body = z.object({ name }).parse(await req.json());
   const id = newId();
   const secret = newSecret();
@@ -43,6 +45,7 @@ export const POST = (req: Request) => respond(async () => {
 });
 
 export const GET = (req: Request) => respond(async () => {
+  await limit(req, 'any');
   const [id, secret] = key(req);
   const c = await (await store()).read(id);
   check(c, secret);
@@ -52,6 +55,7 @@ export const GET = (req: Request) => respond(async () => {
 });
 
 export const PATCH = (req: Request) => respond(async () => {
+  await limit(req, 'any');
   const [id, secret] = key(req);
   const change = Change.parse(await req.json());
   const now = Date.now();
@@ -87,6 +91,7 @@ export const PATCH = (req: Request) => respond(async () => {
 });
 
 export const DELETE = (req: Request) => respond(async () => {
+  await limit(req, 'any');
   const [id, secret] = key(req);
   const s = await store();
   check(await s.read(id), secret);

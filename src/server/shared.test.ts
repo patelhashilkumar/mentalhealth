@@ -1,19 +1,24 @@
-/** The same checks for both kinds of storage. Firestore runs only when its emulator is up. */
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtempSync, rmSync } from 'node:fs';
-import { tmpdir } from 'node:os';
-import path from 'node:path';
+import { readFileSync } from 'node:fs';
+import { DatabaseSync } from 'node:sqlite';
 import { JOBS } from '../lib/jobs.ts';
 import { STEP, addPerson, addPush, answer, endPress, join, startPress, type Circle } from '../lib/circle.ts';
 import { matches, newId, newSecret, scramble, splitKey } from './keys.ts';
-import { isPushService, nudgeHellos, pushKeys, sweep, tellHelpers, tellOwner, type Note } from './notify.ts';
-import { store } from './store.ts';
+import { RETRY, isPushService, nudgeHellos, pushKeys, sweep, tellHelpers, tellOwner, type Note } from './notify.ts';
+import { d1Store, store, useStore, type Database } from './store.ts';
 
-const dir = mkdtempSync(path.join(tmpdir(), 'mindwell-'));
-process.env.MINDWELL_DATA = dir;
-if (process.env.FIRESTORE_EMULATOR_HOST) Object.assign(process.env, { MINDWELL_STORE: 'firestore', MINDWELL_PROJECT: 'demo-mindwell' });
-test.after(() => rmSync(dir, { recursive: true, force: true }));
+/** D1 is SQLite, so plain SQLite runs the very same SQL. The pauses let requests overlap as they do online. */
+const sqlite = new DatabaseSync(':memory:');
+sqlite.exec(readFileSync('migrations/0001_groups.sql', 'utf8'));
+const pause = () => new Promise(r => setTimeout(r, Math.random() * 4));
+const prepare = (sql: string, v: (string | number | null)[] = []): ReturnType<Database['prepare']> => ({
+  bind: (...x) => prepare(sql, x as typeof v),
+  first: async <T>() => { await pause(); return (sqlite.prepare(sql).get(...v) as T) ?? null; },
+  run: async () => { await pause(); return { meta: { changes: Number(sqlite.prepare(sql).run(...v).changes) } }; },
+  all: async <T>() => { await pause(); return { results: sqlite.prepare(sql).all(...v) as T[] }; },
+});
+useStore(d1Store({ prepare }));
 
 const DAY = 86_400_000;
 const fresh = (): Circle => ({ id: newId(), keyHash: '', name: 'Sam', people: [], presses: [], glads: [] });
@@ -33,7 +38,7 @@ test('changes at the same moment all survive', async () => {
   const s = await store();
   const c = fresh();
   await s.create(c);
-  const n = process.env.FIRESTORE_EMULATOR_HOST ? 6 : 40;
+  const n = 12;
   await Promise.all(Array.from({ length: n }, (_, i) => Promise.all([
     s.update(c.id, x => { x.glads.push({ personId: String(i), pressId: '', text: '', at: 0 }); }), s.read(c.id),
   ])));
@@ -49,15 +54,13 @@ test('a failed change saves nothing and does not block the next', async () => {
   assert.equal((await s.read(c.id))?.name, 'Alex');
 });
 
-test('erase, missing groups, odd ids, and lists', async () => {
+test('erase, missing groups and odd ids', async () => {
   const s = await store();
   const c = fresh();
   await s.create(c);
-  assert.ok((await s.all()).includes(c.id));
   await s.erase(c.id);
   assert.equal(await s.read(c.id), null);
   assert.equal(await s.update(c.id, () => 1), null);
-  assert.ok(!(await s.all()).includes(c.id));
   await assert.rejects(async () => s.read('../../secrets'), /Bad group id/);
 });
 
@@ -92,6 +95,8 @@ test('each person is told once, the next after ten minutes, and nothing private 
   await Promise.all([tellHelpers(id, now, r.send), tellHelpers(id, now, r.send), tellHelpers(id, now, r.send)]);
   assert.deepEqual(r.sent.map(x => x.who).sort(), ['Dev', 'Mum']);
   assert.ok(!/heavy|food|call with/i.test(JSON.stringify(r.sent)));
+  await sweep(now + STEP - 5000, r.send);
+  assert.equal(r.sent.length, 2, 'not a moment early');
   await sweep(now + STEP, r.send);
   assert.deepEqual(r.sent.slice(2).map(x => x.who), ['Ana']);
 });
@@ -108,6 +113,18 @@ test('dead phones are forgotten, and the owner hears a yes', async () => {
   assert.deepEqual(r.sent.map(x => [x.who, x.note.title]), [['Sam', 'Mum has got you']]);
 });
 
+test('a stumble is tried again, but not for ever', async () => {
+  RETRY.scale = 0;
+  const s = await store();
+  for (const [failures, tries] of [[1, 2], [2, 3], [9, 3]]) {
+    const id = await group('Mum');
+    await s.update(id, c => startPress(c, { id: 'p', tokenHash: '', level: 'bad' }, Date.now()));
+    let n = 0;
+    await tellHelpers(id, Date.now(), async () => (++n <= failures ? 'failed' : 'ok'));
+    assert.equal(n, tries);
+  }
+});
+
 test('hello nudges come once each', async () => {
   const s = await store();
   const id = await group('Mum');
@@ -121,4 +138,15 @@ test('hello nudges come once each', async () => {
   assert.equal(r.sent.length, 1);
   await nudgeHellos(id, now + 3 * DAY, r.send);
   assert.equal(r.sent.length, 2);
+});
+
+test('old days are deleted on time, even if nobody opens the site again', async () => {
+  const s = await store();
+  const id = await group('Mum');
+  const long = Date.now() - 31 * DAY;
+  await s.update(id, c => startPress(c, { id: 'p', tokenHash: '', level: 'bad' }, long));
+  const quiet = await group('Dev');
+  assert.ok(!(await s.due(Date.now())).includes(quiet), 'quiet groups are left alone');
+  await sweep(Date.now(), recorder().send);
+  assert.equal((await s.read(id))?.presses.length, 0);
 });

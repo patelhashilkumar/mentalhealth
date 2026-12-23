@@ -7,7 +7,7 @@ export async function copy(text: string): Promise<boolean> {
     const box = document.createElement('textarea');
     box.value = text;
     box.style.position = 'fixed';
-    document.body.append(box);
+    document.body.appendChild(box);
     box.select();
     const ok = document.execCommand('copy');
     box.remove();

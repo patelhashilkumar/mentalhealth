@@ -35,7 +35,7 @@ export default function Helper({ code, press }: { code?: string; press?: { token
       setView(await api<HelperView>('/api/helper', headers()));
       setError(null);
     } catch (e) { fail(e); }
-  }, 5000, !gone);
+  }, view?.press ? 5000 : 15_000, !gone);
 
   const act: Do = async body => {
     if (busy) return;

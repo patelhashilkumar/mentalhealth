@@ -1,4 +1,4 @@
-import { type Circle, type Person } from './circle.ts';
+import { KEEP_PRESSES, PRESS_LASTS, STEP, activePress, askedNow, type Circle, type Person } from './circle.ts';
 
 const DAY = 86_400_000;
 
@@ -37,4 +37,20 @@ export function helloDone(c: Circle, p: Person, now: number) {
 export function askHowTheyAre(c: Circle, p: Person, now: number): boolean {
   if (p.status !== 'in' || !c.since || now - c.since > 370 * DAY) return false;
   return now - Math.max(c.since, p.hello?.how ?? 0) >= HOW_ARE_YOU_EVERY;
+}
+
+/** When this group next needs looking at: a slow answer, a hello, or an old day to delete. */
+export function nextWake(c: Circle, now: number): number | null {
+  const times: number[] = c.presses.map(p => p.at + KEEP_PRESSES);
+  const press = activePress(c, now);
+  if (press) {
+    times.push(press.asked + PRESS_LASTS);
+    const waiting = !Object.values(press.answers).some(a => a.yes) && askedNow(c, press, now).length < c.people.filter(p => p.status === 'in').length;
+    if (waiting) times.push(press.asked + (Math.floor((now - press.asked) / STEP) + 1) * STEP);
+  }
+  if (c.since) {
+    const next = HELLO_DAYS.map(d => c.since! + d * DAY).find(t => t > now);
+    if (next) times.push(next);
+  }
+  return times.length ? Math.max(now, Math.min(...times)) : null;
 }

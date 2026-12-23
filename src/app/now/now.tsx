@@ -50,8 +50,8 @@ export default function Now() {
     const made = await act({ do: press ? 'raise' : 'press', level });
     const token = made && (made.token ?? c.mine?.token);
     // Open the phone's own share screen straight away. The buttons on the wall do the same if this is refused.
-    // Nothing to send by hand when a notification reaches everybody.
-    if (token && !made.view.press?.alerted && navigator.share) navigator.share({ text: pressText(level, `${location.origin}/today/${token}`) }).catch(() => undefined);
+    // Notifications can fail, so on Come now the message always goes out as well.
+    if (token && (level === 'now' || !made.view.press?.alerted) && navigator.share) navigator.share({ text: pressText(level, `${location.origin}/today/${token}`) }).catch(() => undefined);
   };
 
   if (c.ready && !c.mine) {
@@ -162,8 +162,8 @@ function Wall({ view, press, token, busy, error, onWorse, onReal, onEnd }: {
       <section className="edge space-y-5 py-6">
         {token ? (
           <div>
-            {press.alerted && <p className="mb-1 text-xl font-bold">Your people are being notified. You don&rsquo;t need to do anything.</p>}
-            <p className={press.alerted ? 'mb-3' : 'mb-3 text-xl font-bold'}>{press.alerted ? 'You can also send it yourself.' : urgent ? 'Send this to your people now' : nobody ? 'Now send this to your people' : 'Send it again'}</p>
+            {press.alerted && <p className="mb-1 text-xl font-bold">Your people are being notified.</p>}
+            <p className={press.alerted ? 'mb-3' : 'mb-3 text-xl font-bold'}>{press.alerted ? urgent ? 'Send it yourself too, to be sure.' : 'No answer? You can also send it yourself.' : urgent ? 'Send this to your people now' : nobody ? 'Now send this to your people' : 'Send it again'}</p>
             <Send text={pressText(press.level, `${origin}/today/${token}`, press.practice)} />
           </div>
         ) : <p>To send the link again, open MindWell on the phone you pressed the button on.</p>}

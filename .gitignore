@@ -46,3 +46,6 @@ firestore-debug.log
 
 # people's groups, kept on this computer
 /.data
+/dist/
+.vinext/
+.cloudflare/

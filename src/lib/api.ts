@@ -18,7 +18,7 @@ export async function api<T>(url: string, headers: Record<string, string>, metho
   } catch {
     throw new ApiError('You seem to be offline. Check your connection and try again.', 0);
   }
-  const data = await res.json().catch(() => null);
+  const data = (await res.json().catch(() => null)) as { error?: string } | null;
   if (!res.ok) throw new ApiError(data?.error ?? 'That didn\u2019t work. Try again in a moment.', res.status);
   return data as T;
 }

@@ -1,6 +1,6 @@
-# MindWell: the full plan
+# The plan
 
-Status: all five stages are built on the `your-people` branch. Not published. Still needed from people: a Firebase project with Firestore, a clinician's review, the two-week trial with real pairs, and tests on real phones.
+What MindWell is, why it is built this way, and what the evidence does and doesn't say. Everything here is built. Still to come: a clinician's review, a two-week trial with real pairs, and tests on more phones.
 
 ## 1. In one paragraph
 
@@ -109,7 +109,8 @@ No AI anywhere in version one. Every word people see on a bad day is written and
 
 ## 8. Underneath
 
-- Next.js on Firebase, as now, plus Firestore for the shared part, reached only through the site's own server.
+- A Cloudflare Worker holds all the rules, and a D1 database holds the groups. Browsers never reach the database directly.
+- A timer looks round every minute: it brings in the next person, sends hello nudges and deletes old days.
 - No accounts. Each person has a private link with a long random code, stored scrambled, which can be cancelled.
 - Your illness stays on your phone. A helper's lesson link does reveal it, so you see that and agree first, person by person, or send a general lesson instead.
 - Presses are deleted after 30 days, hellos after a year. Erase removes everything at once.
@@ -125,20 +126,11 @@ No AI anywhere in version one. Every word people see on a bad day is written and
 
 Launch with the first two. Add automatic texts as soon as there is a budget, because that is what makes it truly one press.
 
-## 9. Build order
+## 9. How it is checked
 
-| Stage | What you get | You decide |
-|---|---|---|
-| **1. The heart** | Setup, the button, a helper's page and "Glad you asked", working between two real phones | Would you give this to a friend? |
-| **2. Dependable** | Passing jobs on, practice, limits, removal, Come now | |
-| **3. The teaching** | Two-minute lessons and jobs for all eight, fully sourced | A clinician reviews |
-| **4. Staying** | A year of hellos, "How are you?", carers' page | |
-| **5. Open the doors** | Front page, offline help, accessibility, slow phones | Publish |
+**Automatically:** who is asked next and when, two people answering at once, cancelled links, limits, deletion, and that nobody can see who said no. Four separate browsers also play through a whole bad day.
 
-**Tested automatically:** who is asked next and when, two people answering at once, cancelled links, limits, deletion, and that nobody can see who said no.
-**Tested by people before publishing:** five pairs use it for two weeks. We ask one question: did somebody show up?
-
-**Needed from you:** nothing for stage 1 on this computer. To go online, a Firebase project with Firestore. Before publishing, a clinician.
+**By people, still to do:** five pairs use it for two weeks. We ask one question: did somebody show up?
 
 ## Sources
 

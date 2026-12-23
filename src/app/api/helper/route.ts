@@ -2,6 +2,7 @@ import { z } from 'zod';
 import { after } from 'next/server';
 import { GLADS, Problem, WHENS, addPush, answer, helperView, join, pressLink, sayGlad, setCare, takeJob, type Circle } from '@/lib/circle';
 import { respond } from '@/server/http';
+import { limit } from '@/server/limit';
 import { matches, splitKey } from '@/server/keys';
 import { helloDone } from '@/lib/hello';
 import { tellHelpers, tellOwner } from '@/server/notify';
@@ -60,6 +61,7 @@ function open(req: Request) {
 }
 
 export const GET = (req: Request) => respond(async () => {
+  await limit(req, 'any');
   const { circle, who } = open(req);
   const c = await (await store()).read(circle);
   const id = who(c);
@@ -69,6 +71,7 @@ export const GET = (req: Request) => respond(async () => {
 });
 
 export const POST = (req: Request) => respond(async () => {
+  await limit(req, 'any');
   const { circle, personal, who } = open(req);
   const change = Change.parse(await req.json());
   if (!personal && !['answer', 'take', 'glad'].includes(change.do)) throw new Problem('Use your own link to change that.', 403);

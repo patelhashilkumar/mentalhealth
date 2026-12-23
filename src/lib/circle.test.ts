@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { HELLOS, HELLO_DAYS, askHowTheyAre, helloDone, helloDue } from './hello.ts';
+import { HELLOS, HELLO_DAYS, askHowTheyAre, helloDone, helloDue, nextWake } from './hello.ts';
 import { JOBS } from './jobs.ts';
 import {
   GLADS, KEEP_PRESSES, MAX_ADDED_A_DAY, PRESS_LASTS, STEP, activePress, addPerson, addPush, answer, askedNow, dropPush, dueNow, isResting, setCare, takeJob, endPress, helperView, join, ownerView, pressLink, prune,
@@ -343,4 +343,19 @@ test('helpers are asked how they are every second week', () => {
   assert.equal(askHowTheyAre(c, mum, T + 20 * DAY), false);
   assert.equal(askHowTheyAre(c, mum, T + 28 * DAY), true);
   assert.equal(askHowTheyAre(c, mum, T + 400 * DAY), false);
+});
+
+test('each group wakes exactly when something is due', () => {
+  const c = group('a', 'b', 'c');
+  assert.equal(nextWake(c, T), null);
+  press(c, 'heavy');
+  assert.equal(nextWake(c, T), T + STEP);
+  assert.equal(nextWake(c, T + STEP), T + DAY, 'all three are asked by then');
+  answer(c, 'a', { yes: true }, T);
+  assert.equal(nextWake(c, T), T + DAY);
+  endPress(c, T + 1);
+  assert.equal(nextWake(c, T + 2 * DAY), T + 3 * DAY);
+  assert.equal(nextWake(c, T + 28 * DAY), T + KEEP_PRESSES);
+  prune(c, T + 31 * DAY);
+  assert.equal(nextWake(c, T + 360 * DAY), null, 'and rests after a year');
 });
