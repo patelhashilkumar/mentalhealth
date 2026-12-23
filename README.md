@@ -10,8 +10,8 @@
 </p>
 
 <p align="center">
-  <a href="https://mindwell.renuchaudhary-astro.workers.dev"><img alt="Open MindWell" src="https://img.shields.io/badge/Open_MindWell-ffb11f?style=for-the-badge"></a>
-  <a href="https://mindwell.renuchaudhary-astro.workers.dev/learn"><img alt="How to help someone" src="https://img.shields.io/badge/How_to_help_someone-86cbff?style=for-the-badge"></a>
+  <a href="https://mindwell.your-people.workers.dev"><img alt="Open MindWell" src="https://img.shields.io/badge/Open_MindWell-ffb11f?style=for-the-badge"></a>
+  <a href="https://mindwell.your-people.workers.dev/learn"><img alt="How to help someone" src="https://img.shields.io/badge/How_to_help_someone-86cbff?style=for-the-badge"></a>
   <a href="https://github.com/patelhashilkumar/mentalhealth/actions/workflows/check.yml"><img alt="Checks" src="https://img.shields.io/github/actions/workflow/status/patelhashilkumar/mentalhealth/check.yml?style=for-the-badge&label=checks&labelColor=2b0f2e&color=86e5b4"></a>
 </p>
 
@@ -47,7 +47,7 @@
 
 Some kind help makes an illness worse. Reassuring someone with OCD can feed it. So every helper learns first, and anyone can read the lessons:
 
-[Depression](https://mindwell.renuchaudhary-astro.workers.dev/learn/depression) &nbsp; [Panic and anxiety](https://mindwell.renuchaudhary-astro.workers.dev/learn/panic) &nbsp; [OCD](https://mindwell.renuchaudhary-astro.workers.dev/learn/ocd) &nbsp; [PTSD](https://mindwell.renuchaudhary-astro.workers.dev/learn/ptsd) &nbsp; [Bipolar disorder](https://mindwell.renuchaudhary-astro.workers.dev/learn/bipolar) &nbsp; [Psychosis](https://mindwell.renuchaudhary-astro.workers.dev/learn/psychosis) &nbsp; [Eating disorders](https://mindwell.renuchaudhary-astro.workers.dev/learn/eating) &nbsp; [Addiction](https://mindwell.renuchaudhary-astro.workers.dev/learn/addiction)
+[Depression](https://mindwell.your-people.workers.dev/learn/depression) &nbsp; [Panic and anxiety](https://mindwell.your-people.workers.dev/learn/panic) &nbsp; [OCD](https://mindwell.your-people.workers.dev/learn/ocd) &nbsp; [PTSD](https://mindwell.your-people.workers.dev/learn/ptsd) &nbsp; [Bipolar disorder](https://mindwell.your-people.workers.dev/learn/bipolar) &nbsp; [Psychosis](https://mindwell.your-people.workers.dev/learn/psychosis) &nbsp; [Eating disorders](https://mindwell.your-people.workers.dev/learn/eating) &nbsp; [Addiction](https://mindwell.your-people.workers.dev/learn/addiction)
 
 They summarise guidance from Mental Health First Aid, the NHS, NIMH, Beat and others, and link to it. **A clinician has not reviewed them yet.**
 
