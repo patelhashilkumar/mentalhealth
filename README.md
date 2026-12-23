@@ -73,7 +73,7 @@ These programmes were mostly run by professionals. MindWell itself has not been 
 ## Under the hood
 
 ```mermaid
-flowchart LR
+flowchart TB
   you["Your phone"] -- "press" --> api
   subgraph cf ["Cloudflare"]
     api["Worker<br>all the rules"] <--> db[("D1<br>groups")]
